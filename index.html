@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sammy💜</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --purple-light: #d8b4fe;
+            --purple-main: #a855f7;
+            --pink-accent: #f472b6;
+            --glass: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: #0f172a url("BTS.jpg") center/cover no-repeat fixed;
+            overflow: hidden;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.7) 100%);
+            backdrop-filter: blur(8px);
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .start-screen { text-align: center; }
+
+        .btn-start {
+            padding: 18px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--purple-main), var(--pink-accent));
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.5);
+            transition: 0.3s;
+        }
+
+        .main-container { display: none; }
+
+        .progress-bar {
+            width: 100%; height: 6px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple-light), var(--pink-accent));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 30px;
+            text-align: center;
+            display: none;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            color: var(--purple-light);
+        }
+
+        .card img {
+            width: 180px; height: 180px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 2px solid var(--glass-border);
+            margin-bottom: 15px;
+        }
+
+        .btn-open-letter {
+            display: none;
+            margin: 20px auto 0;
+            padding: 12px 25px;
+            background: #fff;
+            color: var(--purple-main);
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(255,255,255,0.4);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(255,255,255,0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(15px);
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 35px;
+            max-width: 400px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            animation: modalAppear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalAppear {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            color: var(--pink-accent);
+        }
+
+        #letter-body {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: #eee;
+            min-height: 100px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--purple-light);
+            margin-left: 3px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .btn-close {
+            margin-top: 25px;
+            background: var(--glass-border);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-close:hover { background: rgba(255,255,255,0.4); }
+
+        .nav-arrows { display: flex; justify-content: space-between; margin-top: 20px; }
+        .arrow {
+            background: var(--glass);
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s;
+        }
+        .arrow.disabled { opacity: 0.2; cursor: not-allowed; }
+
+    </style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="content-wrapper">
+    <div class="start-screen" id="start-screen">
+        <button class="btn-start" onclick="initApp()">💜</button>
+    </div>
+
+    <div class="main-container" id="main-container">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+        <div id="cards-wrapper">
+            <div class="card">
+                <h2>Kim Seokjin</h2>
+                <img src="KimSeokjin.gif">
+                <p class="text" data-text="Una sonrisa capaz de iluminar cualquier día."></p>
+            </div>
+            <div class="card">
+                <h2>Min Yoongi</h2>
+                <img src="MinYoongi.gif">
+                <p class="text" data-text="Silencio, profundidad y sentimientos reales."></p>
+            </div>
+            <div class="card">
+                <h2>Jung Hoseok</h2>
+                <img src="JungHoseok.gif">
+                <p class="text" data-text="Energía que se siente incluso a la distancia."></p>
+            </div>
+            <div class="card">
+                <h2>Kim Namjoon</h2>
+                <img src="KimNamjoon.gif">
+                <p class="text" data-text="Palabras que abrazan el corazón."></p>
+            </div>
+            <div class="card">
+                <h2>Park Jimin</h2>
+                <img src="ParkJimin.gif">
+                <p class="text" data-text="Dulzura en cada movimiento."></p>
+            </div>
+            <div class="card">
+                <h2>Kim Taehyung</h2>
+                <img src="KimTaehyung.gif">
+                <p class="text" data-text="Miradas que cuentan historias."></p>
+            </div>
+            <div class="card">
+                <h2>Jeon Jungkook</h2>
+                <img src="JeonJungkook.gif">
+                <p class="text" data-text="Pasión, fuerza y corazón infinito."></p>
+            </div>
+
+            <div class="card">
+                <h2>Y por último... 😅</h2>
+                <img src="Jimmy.gif">
+                <p class="text" data-text="No soy un Idol de BTS... pero me encanta hacerte sonreír."></p>
+                <button class="btn-open-letter" id="btn-letter" onclick="toggleModal(true)">💌</button>
+            </div>
+        </div>
+
+        <div class="nav-arrows">
+            <div class="arrow" id="prevBtn" onclick="changeCard(-1)">←</div>
+            <div class="arrow" id="nextBtn" onclick="changeCard(1)">→</div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-letter">
+    <div class="modal-content">
+        <h3>Querida Sammy...</h3>
+        <div id="letter-body" data-text="Esto lo hice con mucho cariño, con calma y pensando en ti. \n\nNo es solo una web, es un pequeño rincón donde quería recordarte lo especial que eres. \n\nGracias por ser tú y por dejarme estar contigo. \n\nCon amor, \nJimmy 💜"></div>
+        <button class="btn-close" onclick="toggleModal(false)">Cerrar</button>
+    </div>
+</div>
+
+<audio id="bgMusic" loop src="song.mp3"></audio>
+
+<script>
+    let currentIndex = 0;
+    const cards = document.querySelectorAll('.card');
+    const progressFill = document.getElementById('progress-fill');
+    const music = document.getElementById('bgMusic');
+    let letterInterval;
+
+    function createParticles() {
+        const symbols = ['💜', '✨', '🌸'];
+        for (let i = 0; i < 25; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+            p.style.animationDelay = Math.random() * 5 + 's';
+            document.body.appendChild(p);
+        }
+    }
+
+    function initApp() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('main-container').style.display = 'block';
+        music.play();
+        updateDisplay();
+        createParticles();
+    }
+
+    function typeEffect(element) {
+        const text = element.getAttribute('data-text');
+        element.textContent = '';
+        let i = 0;
+        const timer = setInterval(() => {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+            } else {
+                clearInterval(timer);
+                if (currentIndex === cards.length - 1) {
+                    document.getElementById('btn-letter').style.display = 'block';
+                }
+            }
+        }, 45);
+    }
+
+    function updateDisplay() {
+        cards.forEach((card, index) => {
+            card.style.display = index === currentIndex ? 'block' : 'none';
+        });
+
+        document.getElementById('prevBtn').classList.toggle('disabled', currentIndex === 0);
+        document.getElementById('nextBtn').classList.toggle('disabled', currentIndex === cards.length - 1);
+
+        const progress = ((currentIndex + 1) / cards.length) * 100;
+        progressFill.style.width = `${progress}%`;
+
+        typeEffect(cards[currentIndex].querySelector('.text'));
+    }
+
+    function changeCard(step) {
+        const newIndex = currentIndex + step;
+        if (newIndex >= 0 && newIndex < cards.length) {
+            currentIndex = newIndex;
+            updateDisplay();
+        }
+    }
+
+    function toggleModal(show) {
+        const modal = document.getElementById('modal-letter');
+        const letterBody = document.getElementById('letter-body');
+        
+        if (show) {
+            modal.style.display = 'flex';
+            const fullText = letterBody.getAttribute('data-text');
+            letterBody.innerHTML = '<span class="cursor"></span>';
+            
+            let charIndex = 0;
+            clearInterval(letterInterval);
+            
+            letterInterval = setInterval(() => {
+                if (charIndex < fullText.length) {
+                    if (fullText.substring(charIndex, charIndex + 2) === "\\n") {
+                        letterBody.innerHTML = fullText.substring(0, charIndex).replace(/\\n/g, '<br>') + '<br><span class="cursor"></span>';
+                        charIndex += 2;
+                    } else {
+                        letterBody.innerHTML = fullText.substring(0, charIndex + 1).replace(/\\n/g, '<br>') + '<span class="cursor"></span>';
+                        charIndex++;
+                    }
+                } else {
+                    clearInterval(letterInterval);
+                    document.querySelector('.cursor').style.opacity = '0';
+                }
+            }, 50);
+        } else {
+            modal.style.display = 'none';
+            clearInterval(letterInterval);
+        }
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('modal-letter');
+        if (event.target == modal) toggleModal(false);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') changeCard(1);
+        if (e.key === 'ArrowLeft') changeCard(-1);
+    });
+</script>
+
+</body>
+</html>
