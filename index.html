@@ -100,8 +100,14 @@
             text-align: center;
             display: none;
             animation: slideIn 0.6s ease-out;
+            touch-action: pan-y;
+            will-change: transform;
+            transition: transform 0.35s cubic-bezier(.22,.61,.36,1);
         }
 
+        .card.dragging {
+            transition: none;
+        }
         @keyframes slideIn {
             from { opacity: 0; transform: translateY(30px); }
             to { opacity: 1; transform: translateY(0); }
@@ -296,14 +302,80 @@
     </div>
 </div>
 
-<audio id="bgMusic" loop src="song.mp3"></audio>
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://raw.githubusercontent.com/fabidz13/Canciones/main/EUPHORIA.mp3" type="audio/mpeg">
+</audio>
 
 <script>
+    let isTyping = false;
     let currentIndex = 0;
     const cards = document.querySelectorAll('.card');
     const progressFill = document.getElementById('progress-fill');
     const music = document.getElementById('bgMusic');
+    music.volume = 0;
+    let targetVolume = 0.65;
+    let fadeInterval = null;
     let letterInterval;
+    let startX = 0;
+    let isDragging = false;
+    let currentX = 0;
+    let startTouchX = 0;
+
+    const wrapper = document.getElementById('cards-wrapper');
+
+    wrapper.addEventListener('touchstart', e => {
+        if (isTyping) return;
+
+        isDragging = true;
+        startTouchX = e.touches[0].clientX;
+        currentX = 0;
+
+        const card = cards[currentIndex];
+        card.classList.add('dragging');
+    });
+
+    wrapper.addEventListener('touchmove', e => {
+        if (!isDragging) return;
+
+        const card = cards[currentIndex];
+        const touchX = e.touches[0].clientX;
+        currentX = touchX - startTouchX;
+
+        const rotate = currentX * 0.08;
+
+        card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+    });
+
+    wrapper.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
+
+        const card = cards[currentIndex];
+        card.classList.remove('dragging');
+
+        if (Math.abs(currentX) > 100) {
+            const direction = currentX > 0 ? -1 : 1;
+            card.style.transform = `translateX(${currentX > 0 ? 1000 : -1000}px) rotate(${currentX * 0.2}deg)`;
+
+            setTimeout(() => {
+                changeCard(direction);
+                card.style.transform = '';
+            }, 200);
+        } else {
+            card.style.transform = '';
+        }
+    });
+
+    function fadeInMusic() {
+        clearInterval(fadeInterval);
+        fadeInterval = setInterval(() => {
+            if (music.volume < targetVolume) {
+                music.volume = Math.min(music.volume + 0.02, targetVolume);
+            } else {
+                clearInterval(fadeInterval);
+            }
+        }, 120);
+    }
 
     function createParticles() {
         const symbols = ['💜', '✨', '🌸'];
@@ -323,6 +395,7 @@
         document.getElementById('start-screen').style.display = 'none';
         document.getElementById('main-container').style.display = 'block';
         music.play();
+        fadeInMusic();
         updateDisplay();
         createParticles();
     }
@@ -331,18 +404,23 @@
         const text = element.getAttribute('data-text');
         element.textContent = '';
         let i = 0;
+        isTyping = true;
+
         const timer = setInterval(() => {
             if (i < text.length) {
                 element.textContent += text.charAt(i);
                 i++;
             } else {
                 clearInterval(timer);
+                isTyping = false;
+
                 if (currentIndex === cards.length - 1) {
                     document.getElementById('btn-letter').style.display = 'block';
                 }
             }
         }, 45);
     }
+
 
     function updateDisplay() {
         cards.forEach((card, index) => {
@@ -363,6 +441,8 @@
         if (newIndex >= 0 && newIndex < cards.length) {
             currentIndex = newIndex;
             updateDisplay();
+            music.volume = 0.45;
+            setTimeout(() => music.volume = targetVolume, 300);
         }
     }
 
@@ -371,6 +451,7 @@
         const letterBody = document.getElementById('letter-body');
         
         if (show) {
+            music.volume = 0.35;
             modal.style.display = 'flex';
             const fullText = letterBody.getAttribute('data-text');
             letterBody.innerHTML = '<span class="cursor"></span>';
@@ -393,6 +474,7 @@
                 }
             }, 50);
         } else {
+            music.volume = targetVolume;
             modal.style.display = 'none';
             clearInterval(letterInterval);
         }
